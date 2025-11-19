@@ -4,8 +4,6 @@ export function PixaIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -14,12 +12,11 @@ export function PixaIcon(props: SVGProps<SVGSVGElement>) {
       strokeLinejoin="round"
       {...props}
     >
-      <path d="M12 8V4H8" />
-      <rect width="16" height="12" x="4" y="8" rx="2" />
-      <path d="M2 14h2" />
-      <path d="M20 14h2" />
-      <path d="M15 13v2" />
-      <path d="M9 13v2" />
+      <path d="M10 16.5 3.5 10a2.828 2.828 0 1 1 4-4L10 8.5" />
+      <path d="m14 7.5 6.5 6.5a2.828 2.828 0 1 1-4 4L14 15.5" />
+      <path d="M12 12h.01" />
+      <path d="m14 10 3-3" />
+      <path d="m3 21 3-3" />
     </svg>
   );
 }

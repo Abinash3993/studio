@@ -148,7 +148,7 @@ export default function Home() {
     <>
     <main className="container mx-auto px-4 py-8 md:py-16">
       <div className="flex max-w-3xl flex-col items-center mx-auto text-center">
-        <PixaIcon className="h-16 w-16 text-primary mb-4" />
+        <PixaIcon className="h-12 w-12 text-primary mb-4" />
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight bg-gradient-to-br from-foreground to-muted-foreground bg-clip-text text-transparent">
           PIXA AI
         </h1>
