@@ -5,48 +5,25 @@ export function PixaIcon(props: SVGProps<SVGSVGElement>) {
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 256 256"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="12"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      width="256"
+      height="256"
       {...props}
     >
-      <path d="M128 64a64 64 0 0 0-64 64h128a64 64 0 0 0-64-64Z" />
-      <path d="M128 192a64 64 0 0 1 64-64H64a64 64 0 0 1 64 64Z" />
-      <path d="M128 192v32" />
-      <path d="M128 32v32" />
-      <path d="M64 128H32" />
-      <path d="M224 128h-32" />
-      <path d="M104 104V88h16" />
-      <path d="M104 104h-8v-8" />
-      <path d="M96 96h-8v16" />
-      <path d="M88 112h24" />
-      <path d="M112 112v8" />
-      <path d="M120 120h8" />
-      <path d="M128 120v-8h-8" />
-      <path d="M136 112v-8h16" />
-      <path d="M152 104v-8h8" />
-      <path d="M160 96h8" />
-      <path d="M168 104v16" />
-      <path d="M168 120h-8" />
-      <path d="M160 120v8h-4" />
-      <path d="M152 128v8" />
-      <path d="M148 136h-8" />
-      <path d="M140 136v-8h-4" />
-      <path d="M132 128v16" />
-      <path d="M136 144h20" />
-      <path d="M156 144v8" />
-      <path d="M164 152h-8" />
-      <path d="M112 152v-8" />
-      <path d="M116 144h-8" />
-      <path d="M108 136v-4" />
-      <path d="M104 128h-8" />
-      <path d="M96 128v16" />
-      <path d="M96 144h-4" />
-      <path d="M92 144v8" />
-      <path d="M88 152h12" />
-      <path d="M100 152v8" />
+      <defs>
+        <linearGradient id="pixa-gradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ff8a00" />
+          <stop offset="100%" stopColor="#e52e71" />
+        </linearGradient>
+      </defs>
+      <path
+        fill="url(#pixa-gradient)"
+        d="M20,40 C20,28.95 28.95,20 40,20 L216,20 C227.05,20 236,28.95 236,40 L236,216 C236,227.05 227.05,236 216,236 L40,236 C28.95,236 20,227.05 20,216 Z"
+      />
+      <g fill="#000">
+        <path d="M128,68.61 L146.61,110 L188,128.61 L146.61,147.23 L128,188.61 L109.39,147.23 L68,128.61 L109.39,110 Z" />
+        <path d="M194,56 L202,78 L224,86 L202,94 L194,116 L186,94 L164,86 L186,78 Z" />
+        <path d="M52,140 L60,162 L82,170 L60,178 L52,200 L44,178 L22,170 L44,162 Z" />
+      </g>
     </svg>
   );
 }
