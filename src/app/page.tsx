@@ -32,7 +32,7 @@ export default function Home() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { query: "" },
+    defaultValues: { query: "", imageDataUri: undefined },
   });
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function Home() {
       recognitionRef.current.onresult = (event: any) => {
         const transcript = event.results[0][0].transcript;
         form.setValue("query", transcript);
-        handleFormSubmit({ query: transcript });
+        handleFormSubmit({ ...form.getValues(), query: transcript });
         setIsRecording(false);
       };
 
@@ -63,20 +63,30 @@ export default function Home() {
   }, [form, toast]);
 
   const handleFormSubmit = (values: FormValues) => {
+    if (!values.query && !values.imageDataUri) {
+      return; // Do not submit if both are empty
+    }
     setResult(null);
     startTransition(async () => {
-      const { data, error } = await getAiSummary(values);
+      // Use "Describe this image" as query if only image is present
+      const submissionValues = {
+        ...values,
+        query: values.imageDataUri && !values.query ? "Describe this image" : values.query,
+      };
+
+      const { data, error } = await getAiSummary(submissionValues);
       if (error) {
         toast({ variant: "destructive", title: "Error", description: error });
         return;
       }
       setResult(data);
-      form.setValue("imageDataUri", undefined);
+      // Do not reset image data URI here so it stays visible
     });
   };
 
   const handleFollowUpClick = (question: string) => {
     form.setValue("query", question);
+    form.setValue("imageDataUri", undefined); // Clear image for follow-up
     handleFormSubmit({ query: question });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -102,8 +112,7 @@ export default function Home() {
       reader.onload = (loadEvent) => {
         const dataUri = loadEvent.target?.result as string;
         form.setValue("imageDataUri", dataUri);
-        const query = form.getValues("query") || "Describe this image";
-        handleFormSubmit({ query: query, imageDataUri: dataUri });
+        // Do not auto-submit here, user will press the search button
       };
       reader.readAsDataURL(file);
     }
@@ -132,6 +141,7 @@ export default function Home() {
         />
         <input 
           type="file" 
+          id="file-input"
           ref={fileInputRef}
           onChange={handleFileChange}
           className="hidden"
