@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -16,7 +16,8 @@ import { ResultView } from "@/components/result-view";
 import { InitialView } from "@/components/initial-view";
 
 const formSchema = z.object({
-  query: z.string().min(3, { message: "Query must be at least 3 characters long." }),
+  query: z.string(),
+  imageDataUri: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -25,21 +26,52 @@ export default function Home() {
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<AiResponseType | null>(null);
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const recognitionRef = useRef<any>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: { query: "" },
   });
 
+  useEffect(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+      recognitionRef.current.lang = 'en-US';
+
+      recognitionRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        form.setValue("query", transcript);
+        handleFormSubmit({ query: transcript });
+        setIsRecording(false);
+      };
+
+      recognitionRef.current.onerror = (event: any) => {
+        console.error("Speech recognition error", event.error);
+        toast({ variant: "destructive", title: "Voice Error", description: event.error });
+        setIsRecording(false);
+      };
+
+      recognitionRef.current.onend = () => {
+        setIsRecording(false);
+      };
+    }
+  }, [form, toast]);
+
   const handleFormSubmit = (values: FormValues) => {
     setResult(null);
     startTransition(async () => {
-      const { data, error } = await getAiSummary(values.query);
+      const { data, error } = await getAiSummary(values);
       if (error) {
         toast({ variant: "destructive", title: "Error", description: error });
         return;
       }
       setResult(data);
+      form.setValue("imageDataUri", undefined);
     });
   };
 
@@ -47,6 +79,34 @@ export default function Home() {
     form.setValue("query", question);
     handleFormSubmit({ query: question });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  
+  const handleMicClick = () => {
+    if (isRecording) {
+      recognitionRef.current?.stop();
+    } else {
+      recognitionRef.current?.start();
+      setIsRecording(true);
+      toast({ title: "Listening...", description: "Speak your query now." });
+    }
+  };
+
+  const handleCameraClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        const dataUri = loadEvent.target?.result as string;
+        form.setValue("imageDataUri", dataUri);
+        const query = form.getValues("query") || "Describe this image";
+        handleFormSubmit({ query: query, imageDataUri: dataUri });
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   return (
@@ -62,7 +122,21 @@ export default function Home() {
       </div>
 
       <div className="max-w-2xl mx-auto mt-12">
-        <QueryForm form={form} onSubmit={handleFormSubmit} isPending={isPending} />
+        <QueryForm 
+          form={form} 
+          onSubmit={handleFormSubmit} 
+          isPending={isPending}
+          onMicClick={handleMicClick}
+          onCameraClick={handleCameraClick}
+          isRecording={isRecording}
+        />
+        <input 
+          type="file" 
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          className="hidden"
+          accept="image/*"
+        />
       </div>
 
       <div className="max-w-3xl mx-auto mt-16">

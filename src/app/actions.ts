@@ -1,17 +1,17 @@
 "use server";
 
-import { summarizeWebContent } from "@/ai/flows/summarize-web-content";
+import { summarizeWebContent, type SummarizeWebContentInput } from "@/ai/flows/summarize-web-content";
 import type { SummarizeWebContentOutput } from "@/ai/flows/summarize-web-content";
 
 export async function getAiSummary(
-  query: string
+  input: SummarizeWebContentInput
 ): Promise<{ data: SummarizeWebContentOutput | null; error: string | null }> {
-  if (!query) {
-    return { data: null, error: "Query cannot be empty." };
+  if (!input.query && !input.imageDataUri) {
+    return { data: null, error: "Query or image must be provided." };
   }
 
   try {
-    const result = await summarizeWebContent({ query });
+    const result = await summarizeWebContent(input);
     return { data: result, error: null };
   } catch (e) {
     console.error(e);

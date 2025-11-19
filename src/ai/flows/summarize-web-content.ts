@@ -13,6 +13,9 @@ import {z} from 'genkit';
 
 const SummarizeWebContentInputSchema = z.object({
   query: z.string().describe('The search query to summarize web content for.'),
+  imageDataUri: z.optional(z.string().describe(
+      "An image, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    )),
 });
 
 export type SummarizeWebContentInput = z.infer<typeof SummarizeWebContentInputSchema>;
@@ -69,11 +72,21 @@ const summarizePrompt = ai.definePrompt({
   output: { schema: SummarizeWebContentOutputSchema },
   prompt: `You are an AI assistant that summarizes information from multiple web sources.
 
-  Given the following query: {{{query}}}
+  {{#if imageDataUri}}
+  An image has been provided. Analyze the image and use it as the primary context for the summary.
+  Image: {{media url=imageDataUri}}
+  {{/if}}
 
+  Given the following query: {{{query}}}
+  
+  {{#if imageDataUri}}
+  If the query is related to the image, answer it. Otherwise, describe the image.
+  {{else}}
   1. Use the webSearch tool to find relevant web pages.
   2. Summarize the content from the web pages into a concise summary.
-  3. Cite the sources used in the summary.
+  {{/if}}
+
+  3. Cite the sources used in the summary if applicable.
   4. Suggest relevant follow-up questions to help users explore the topic further.
 
   Output the summary, sources, and follow-up questions in the format specified in the output schema.
@@ -95,5 +108,3 @@ const summarizeWebContentFlow = ai.defineFlow(
 export async function summarizeWebContent(input: SummarizeWebContentInput): Promise<SummarizeWebContentOutput> {
   return summarizeWebContentFlow(input);
 }
-
-export type { SummarizeWebContentInput, SummarizeWebContentOutput };
