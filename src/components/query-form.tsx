@@ -68,7 +68,7 @@ export function QueryForm({ form, onSubmit, isPending, onMicClick, onCameraClick
                   )}
                   <Input
                     {...field}
-                    placeholder="Describe an image or ask a question..."
+                    placeholder="Anything to search..."
                     className={`h-12 text-base ring-offset-background focus-visible:ring-2 focus-visible:ring-primary/50 pr-24 ${imageDataUri ? 'pl-14' : ''}`}
                     aria-label="Search query"
                   />
