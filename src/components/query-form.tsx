@@ -37,7 +37,7 @@ export function QueryForm({ form, onSubmit, isPending, onMicClick, onCameraClick
                 <div className="relative">
                   <Input
                     {...field}
-                    placeholder="e.g., What are the benefits of learning a new language?"
+                    placeholder="Anything to search..."
                     className="h-12 text-base ring-offset-background focus-visible:ring-2 focus-visible:ring-primary/50 pr-24"
                     aria-label="Search query"
                   />
