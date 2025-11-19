@@ -4,6 +4,8 @@ import { useState, useTransition, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { Search, BrainCircuit, BookCheck, Image as ImageIcon, Mic } from "lucide-react";
+
 
 import { useToast } from "@/hooks/use-toast";
 import { getAiSummary } from "@/app/actions";
@@ -21,6 +23,30 @@ const formSchema = z.object({
 });
 
 type FormValues = z.infer<typeof formSchema>;
+
+const features = [
+  {
+    icon: BrainCircuit,
+    title: "AI-Powered Summaries",
+    description: "Get concise, easy-to-read summaries from multiple sources, powered by advanced AI.",
+  },
+  {
+    icon: BookCheck,
+    title: "Cited Sources",
+    description: "Every summary includes citations, so you can verify the information and explore topics further.",
+  },
+    {
+    icon: ImageIcon,
+    title: "Visual Search",
+    description: "Upload an image to get information, ask questions, or identify what's in the picture.",
+  },
+  {
+    icon: Mic,
+    title: "Voice Queries",
+    description: "Simply speak your question and let our AI find the answers for you. It's that easy.",
+  },
+];
+
 
 export default function Home() {
   const [isPending, startTransition] = useTransition();
@@ -119,6 +145,7 @@ export default function Home() {
   };
 
   return (
+    <>
     <main className="container mx-auto px-4 py-8 md:py-16">
       <div className="flex max-w-3xl flex-col items-center mx-auto text-center">
         <PixaIcon className="h-16 w-16 text-primary mb-4" />
@@ -130,7 +157,7 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="max-w-2xl mx-auto mt-12">
+      <div className="max-w-2xl mx-auto mt-12" id="search-section">
         <QueryForm 
           form={form} 
           onSubmit={handleFormSubmit} 
@@ -155,5 +182,39 @@ export default function Home() {
         {!result && !isPending && <InitialView onQuestionClick={handleFollowUpClick} />}
       </div>
     </main>
+
+    <section className="py-16 md:py-24 bg-secondary/50">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Features</h2>
+            <p className="mt-4 text-lg text-muted-foreground">
+              Discover what makes PIXA AI the smartest way to search.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {features.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <div key={index} className="flex flex-col items-center md:items-start text-center md:text-left md:flex-row gap-4">
+                  <div className="flex-shrink-0 h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold">{feature.title}</h3>
+                    <p className="mt-2 text-muted-foreground">{feature.description}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+    <footer className="py-8 bg-background">
+        <div className="container mx-auto px-4 text-center text-muted-foreground">
+          <p>&copy; {new Date().getFullYear()} PIXA AI. All rights reserved.</p>
+        </div>
+    </footer>
+    </>
   );
 }
